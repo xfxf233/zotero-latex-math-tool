@@ -13,6 +13,7 @@
 | [zotero-runtime.md](zotero-runtime.md) | Zotero 内部行为中会直接影响本插件的事实（tag/comment/…） |
 | [performance.md](performance.md)       | 渲染热路径、缓存、性能约束                               |
 | [testing.md](testing.md)               | 构建、静态检查、单测、真机调试与回归清单                 |
+| [release.md](release.md)               | 如何发版，发版流程与注意事项                             |
 
 文档名称需与内容匹配，如有新内容添加但与已有文档名称不匹配，则新建一个文档。
 

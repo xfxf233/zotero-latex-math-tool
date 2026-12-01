@@ -3,9 +3,6 @@ import { FluentMessageId } from "../../typings/i10n";
 
 export { initLocale, getString, getLocaleID };
 
-/**
- * Initialize locale data
- */
 function initLocale() {
   const l10n = new (
     typeof Localization === "undefined"

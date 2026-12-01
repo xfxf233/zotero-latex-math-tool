@@ -59,7 +59,7 @@ export async function openEditorInDocument(
     onSave: (
       source: string,
       renderedSize: FormulaSize | undefined,
-      /** 用户主动选过颜色才有值；undefined 表示保持标注原色。 */
+      /** 用户主动选过颜色（或新建时 applyInitialColorOnSave）才有值；undefined 表示保持标注原色。 */
       color: string | undefined,
     ) => Promise<void> | void;
   },
@@ -99,7 +99,7 @@ export async function openEditorInDocument(
   let selectedColor =
     normalizeAnnotationColor(options.initialColor) ??
     getPreferredAnnotationColor();
-  // 只有用户主动点过色点才在保存时写回颜色。这样编辑已有标注时，即使它的
+  // 编辑已有标注时，只有用户主动点过色点才在保存时写回颜色。这样即使它的
   // color 不是插件能识别的十六进制（例如外部导入的值），只改正文也不会被
   // 悄悄覆盖成默认色。
   let colorTouched = false;
@@ -314,7 +314,7 @@ export async function openEditorInDocument(
 }
 
 /**
- * 新建时输入不含 `$` 的整段内容按块级公式处理（Σ 仍是公式入口）；
+ * 新建时解析不出公式的整段内容按块级公式处理（Σ 仍是公式入口）；
  * 编辑已有标注则按原样保存，删掉 `$` 就是有意变成普通文本。
  */
 function normalizeEditorSource(source: string, isNew: boolean): string {

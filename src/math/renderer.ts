@@ -97,8 +97,8 @@ export function scheduleRender(
 function renderIfNeeded(runtime: ReaderRuntime): void {
   try {
     // readerHasMath 以 `_annotations.length` 为失效键、O(1) 缓存结果，
-    // 缩放/翻页每帧调用时不用逐条 parse 标注内容（M4 保证编辑/保存路径
-    // 显式失效缓存）。其余两个条件是轻量 DOM/集合查询。
+    // 缩放/翻页每帧调用时不用逐条 parse 标注内容（编辑/保存路径会显式失效缓存，
+    // 见 invalidateMathAnnotationCache）。其余两个条件是轻量 DOM/集合查询。
     if (
       !readerHasMath(runtime.reader) &&
       !hasAnyManagerOverlay(runtime) &&
@@ -124,11 +124,11 @@ function hasAnyManagerOverlay(runtime: ReaderRuntime): boolean {
 }
 
 /**
- * Re-run the render once per animation frame while a zoom is in progress.
+ * Re-run the render once per animation frame while the scale is changing.
  * The full render is idempotent and cheap when nothing changed, and the
  * short-circuits in `renderIfNeeded` make the common no-math case a no-op.
  * This is triggered only by scale changes, so it never fires during text
- * selection or other non-zoom DOM churn.
+ * selection or other DOM churn that doesn't change the scale.
  */
 function scheduleOverlaySync(runtime: ReaderRuntime): void {
   if (runtime.syncRAF !== undefined || runtime.disposed) {
@@ -158,16 +158,16 @@ export function refreshObservedDocuments(runtime: ReaderRuntime): void {
       const Observer = win.MutationObserver ?? runtime.win.MutationObserver;
       const observer = new Observer((mutations: MutationRecord[]) => {
         // reader 销毁过程中 window 会变成死 wrapper，这里的 DOM/scale 访问
-        // 可能抛错。异常会中断整个回调（当次 hideNewRawMathText 未执行），
+        // 可能抛错。异常会中断当次回调（hideNewRawMathText 或调度可能没执行），
         // 记录日志并让后续 mutation 批次照常处理，不因单次失败停止观察。
         try {
           if (shouldIgnoreMutations(mutations)) {
             return;
           }
           hideNewRawMathText(runtime, mutations);
-          // A scale change means the page re-render was a zoom: the overlay
-          // pixel rects are stale until re-positioned. Tracking the scale lets
-          // us re-sync promptly during the zoom instead of only after it
+          // A scale change (zoom or page-width resize) leaves the overlay
+          // pixel rects stale until re-positioned. Tracking the scale lets us
+          // re-sync promptly during the gesture instead of only after it
           // settles (the debounced render), avoiding visible formula drift/flash.
           const scale = getCurrentScale(runtime);
           if (scale !== undefined && scale !== runtime.lastScale) {
@@ -191,7 +191,7 @@ export function refreshObservedDocuments(runtime: ReaderRuntime): void {
 }
 
 function createMutationObserverOptions(win: Window): MutationObserverInit {
-  // P3: 观察面只保留能影响渲染的信号，纯 class / data-* 变更不再触发 observer。
+  // 观察面只保留能影响渲染的信号，纯 class / data-* 变更不再触发 observer。
   //   - childList: 缩放/翻页/编辑时 pdf.js 重建标注层、新增/移除控件节点
   //     （`hideNewRawMathText` 依赖它消除原文闪烁）。
   //   - characterData: 文本节点内容变化的兜底信号，内容变了就该重渲染。
@@ -256,9 +256,7 @@ function renderMathAnnotations(runtime: ReaderRuntime): void {
       sources.add(source);
     }
   }
-  // 每 doc 只做一次控件扫描，结果同时供 overlay 渲染与原文隐藏/清理使用，
-  // 避免每轮渲染对同一文档的 textarea/input 全量扫描两遍（renderManagerOverlays
-  // 判断有无数学源一遍 + hideRawMathElements 算 active 集合再一遍）。
+  // 每 doc 只做一次控件扫描，结果同时供 overlay 渲染与原文隐藏/清理使用。
   // 该结果在两步之间稳定：renderManagerOverlays 只增删我们自己的 overlay 元素，
   // 不会改变 textarea/input 控件的 value。
   const docMathElements = new Map<Document, HTMLElement[]>();

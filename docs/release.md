@@ -70,11 +70,12 @@ npm run release -- patch -y  # 或 minor / 具体版本号，如 0.3.0
 `npm run release` 打的 tag 与 version 天然一致；手工打 tag 时保持 `tag = v{version}`，不一致时 CI
 按 version 查找 release，该 release 已带上 xpi 时就跳过上传，tag 等于白推。
 
-需要补充 release 正文时：
+需要补充 release 正文时，通过文件流转：
 
 ```bash
-gh release view v{version} --json body --jq .body   # 取原文
-gh release edit v{version} --notes-file <file>      # 写回
+gh release view v{version} --json body --jq .body > notes.md   # 取原文到文件
+# 在 notes.md 里编辑
+gh release edit v{version} --notes-file notes.md               # 从文件写回
 ```
 
 ## 核对
@@ -83,13 +84,3 @@ gh release edit v{version} --notes-file <file>      # 写回
 2. release `v{version}` 页面有 `zotero-latex-math-tool.xpi`。
 3. `releases/download/release/update.json` 里的版本是新版本。
 4. 构建日志出现两次属预期：工作流 build 步一次，release 命令内自动补的 `npm run build` 一次。
-
-## 依据
-
-- 触发与步骤顺序：`.github/workflows/release.yml`、上游 `release-plugin.yml`（build 输入先于
-  release 输入执行）。
-- lint 与 release 独立：`.github/workflows/ci.yml`（只在 main 推送与 PR 时触发）。
-- 版本来源、`updateURL`：`package.json`、`zotero-plugin.config.ts`。
-- 发版命令行为、提交与 push 顺序、release 正文生成与过滤、`update*.json` 刷新：
-  `zotero-plugin-scaffold@0.9.4` 与 `bumpp@12.3.0` 的 dist 源码。
-- v0.2.1、v0.2.2 正文含 🏡 Chore 版 bump 记录：GitHub releases 实况。

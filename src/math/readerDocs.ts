@@ -66,8 +66,8 @@ export async function waitForPDFWindow(
 ): Promise<Window | undefined> {
   const started = Date.now();
   while (Date.now() - started < timeout) {
-    // reader 关闭或插件卸载时立即返回，否则要空转到超时；返回 undefined 由调用方
-    // 按取消处理。
+    // reader 关闭或插件卸载时立即返回，否则要空转到超时；返回 undefined 时由
+    // 调用方按取消或未就绪处理。
     if (shouldAbort?.()) {
       return undefined;
     }

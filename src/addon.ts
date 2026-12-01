@@ -7,7 +7,7 @@ class Addon {
   public data: {
     alive: boolean;
     config: typeof config;
-    // Env type, see build.js
+    // 由 zotero-plugin.config.ts 的 esbuild define 注入
     env: "development" | "production";
     initialized?: boolean;
     ztoolkit: ZToolkit;
@@ -16,9 +16,7 @@ class Addon {
     };
     mathTool?: LatexMathTool;
   };
-  // Lifecycle hooks
   public hooks: typeof hooks;
-  // APIs
   public api: object;
 
   constructor() {

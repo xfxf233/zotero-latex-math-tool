@@ -33,8 +33,9 @@ import type { AnnotationManager, ClickLocation, FormulaSize } from "./types";
  *
  * Runs at explicit lifecycle points (reader init, annotation set/update) —
  * never on the render path — so rendering does not write to the annotation
- * store or cascade extra renders. In-memory only; Zotero re-derives the label
- * when annotations are reloaded.
+ * store or cascade extra renders. In-memory only: the value is persisted only
+ * when Zotero next saves that annotation, so the backfill runs again on every
+ * reader init.
  */
 export function ensureAnnotationMetadata(
   reader: _ZoteroTypes.ReaderInstance<"pdf">,
@@ -80,8 +81,8 @@ export async function createAnnotationWithManager(
 
   // 只传最小入参：id/日期/作者由 Zotero 的 addAnnotation 生成补全，
   // 插件不再手工拼 Zotero 的内部对象格式。正文必须放 comment、text 留空
-  // （侧栏编辑只更新 comment，写 text 会读到旧值导致公式不同步）。
-  // 阅读器内部标注 tag 是 { name, color? }；Zotero 保存时 fromJSON 再把
+  // （侧栏编辑只更新 comment，读取也一律走 comment，见 getMathContent）。
+  // 阅读器内部标注 tag 是 { name, color? }；Zotero 保存时 saveFromJSON 再把
   // name 转成条目 tag 的 { tag }。传 { tag } 或字符串会因取不到 name 报
   // "Tag data must contain 'tag' property"（2026-10 真机 + Zotero 源码确认）。
   const rawAnnotation = {
@@ -91,8 +92,9 @@ export async function createAnnotationWithManager(
     sortIndex: createSortIndex(location),
     position: {
       pageIndex: location.pageIndex,
-      // fontSize/rotation 不在 PDFPosition 类型内，但 Zotero 的 addAnnotation
-      // 对 text 标注必需（真机验证：去掉会直接报错）。
+      // fontSize/rotation 不在 PDFPosition 类型内，但 Zotero 的文本标注创建路径
+      // 会写入它们；插件绕过该路径、直接调 addAnnotation，必须自己补齐
+      // （真机验证：缺少时会出错）。
       fontSize: baseFontSize,
       rotation: 0,
       rects: [rect],
@@ -141,7 +143,7 @@ function ensureMathTag(
       ? [rawTags]
       : [];
 
-  // 阅读器内部标注 tag 是 { name, color? }；Zotero.Annotations.fromJSON 会用
+  // 阅读器内部标注 tag 是 { name, color? }；Zotero.Annotations.saveFromJSON 会用
   // t.name 生成条目 tag 的 { tag }。所以这里必须写 name，写 { tag } 或字符串
   // 会在保存时报 "Tag data must contain 'tag' property"。
   const normalizedTags = existingTags.map((tag) => {

@@ -1,8 +1,8 @@
 /**
  * 坐标系换算：PDF 单位 rect ↔ 当前页 viewport 的 CSS 像素，以及页码、缩放、点击位置。
  *
- * 在 reader 文档里测量必须带 layoutScale（PDF 单位 × viewport scale），见
- * docs/constraints.md。
+ * 在 reader 文档里测量必须带 layoutScale（即当前 viewport scale，
+ * CSS px = PDF 单位 × scale），见 docs/constraints.md。
  */
 import type {
   ClickLocation,
@@ -90,10 +90,10 @@ export function getClickLocationFromDocument(
   event: MouseEvent,
 ): ClickLocation | undefined {
   const target = event.target as Element | null;
-  // The click must land on an actual `.page` element. The toolbar lives in
-  // the same document as the pages, so without this requirement a toolbar
-  // click (e.g. on the Σ button while math insert mode is armed) would fall
-  // through to the first `.page` and wrongly open the editor.
+  // The click must land on an actual `.page` element: the toolbar lives in
+  // the same document, so a toolbar click (e.g. on the Σ button while math
+  // insert mode is armed) must not be treated as a page click and open the
+  // editor.
   const page =
     (target?.closest(".page") as HTMLElement | null | undefined) ??
     (doc.elementFromPoint(event.clientX, event.clientY)?.closest(".page") as

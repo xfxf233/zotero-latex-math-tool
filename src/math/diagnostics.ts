@@ -63,8 +63,8 @@ export function logRenderDiagnostics(
     overlayCount: number;
   },
 ): void {
-  // Diagnostics walk every text node in the viewer; never run them in
-  // production, where they would be pure overhead on every render pass.
+  // Diagnostics re-scan all annotation controls; never run them in production,
+  // where they would be pure overhead on every render pass.
   if (__env__ !== "development") {
     return;
   }
@@ -199,8 +199,8 @@ function describeListType(value: unknown): string {
 
 /**
  * Dev-only diagnostics for the native `addAnnotation` creation path.
- * Verifies Zotero generated the id/defaults, that the annotation is in
- * `_annotations`, and whether `_save` is required for persistence.
+ * Logs the object returned by Zotero, whether it landed in
+ * `_annotations` / `_unsavedAnnotations`, and the pre/post-save snapshots.
  */
 export function logCreateDiagnostics(
   reader: _ZoteroTypes.ReaderInstance<"pdf">,
@@ -219,8 +219,8 @@ export function logCreateDiagnostics(
   // 诊断绝不能影响创建流程：任何字段访问异常都吞掉，不抛回创建路径。
   try {
     const { annotation, created, beforeLength, phase } = info;
-    // _unsavedAnnotations 真机为 Map（早前真机报错曾猜测为 Set、未证实），不是
-    // 数组，不能直接 .some()。按数组 / 有 .has() 的容器（Map/Set）处理，拿不到就留空。
+    // _unsavedAnnotations 是 Map（key 为 annotation id），不是数组，不能直接
+    // .some()。按数组 / 有 .has() 的容器处理，对象和 id 两种 key 都查，拿不到就留空。
     const unsaved: unknown = manager._unsavedAnnotations;
     let unsavedQueued: boolean | undefined;
     if (Array.isArray(unsaved)) {
@@ -229,7 +229,7 @@ export function logCreateDiagnostics(
       unsaved &&
       typeof (unsaved as { has?: unknown }).has === "function"
     ) {
-      // Map 的 key 可能是 annotation 对象也可能是 id，两种都查；对 Set 也安全。
+      // 兼容 Map（key 为 id）与 Set：对象和 id 两种 key 都查。
       const container = unsaved as { has: (key: unknown) => boolean };
       unsavedQueued = container.has(created) || container.has(created.id);
     }

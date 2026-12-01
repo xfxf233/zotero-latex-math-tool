@@ -138,12 +138,14 @@ export function patchAnnotationManager(
 }
 
 /**
- * Zotero 对"单行文本标注"会把用户拖出来的宽度改回源码文本宽度（最多 300pt），
- * 并且拖动后总是按源码重新算高度。数学标注的源码（`$...$`）比渲染结果长得多，
- * 所以这里直接接管 resize 调用：
- * - 宽度变了（左右/四角拖动）：按新宽度 + 渲染内容算出高度，返回新的 rect，
+ * Zotero 对"单行文本标注"拖动后会按源码文本重新量宽度，改 comment 时还会把
+ * 宽度限制在 300pt；拖动后总是按源码重算高度。数学标注的源码（`$...$`）比
+ * 渲染结果长得多，所以这里直接接管 resize 调用：
+ * - 左右边框拖动（宽度变了）：按新宽度 + 渲染内容算出高度，返回新的 rect，
  *   不让 Zotero 用源码高度（这一步在 view 内部完成，不依赖后续 update 包装）。
- * - 宽度没变（上下拖动）：原样返回，保留用户拖出来的高度。
+ * - 上下边框拖动（宽度没变）：原样返回，保留用户拖出来的高度。
+ * - 四角拖动不经过这里（resize 路径只对单轴拖动调这个方法），由
+ *   updateAnnotations 包装里的 normalizeResizedMathAnnotationRects 补高度。
  * Zotero 改 comment 时那条带 `enableSingleLineMaxWidth` 的调用保持原生行为，
  * 原生文本标注也不受影响。
  */
@@ -266,8 +268,8 @@ function patchSingleViewAdjustTextAnnotationPosition(
 
 /**
  * 用户拖动标注边框时，Zotero 只更新 rect 宽高，不会按渲染后的内容重排。
- * 宽度变化（右边框/左右边框拖动）时按新宽度重新量高度并写回本次 update，
- * 避免一行内容仍占着两行高的框。只处理纯 position 更新（不带 comment）：
+ * 宽度或字号变化（四角拖动会同时缩放字号）时按新宽度重新量高度并写回本次
+ * update，避免一行内容仍占着两行高的框。只处理纯 position 更新（不带 comment）：
  * 插件自己的编辑保存已经量好尺寸，侧栏改正文走 comment 更新。
  */
 function normalizeResizedMathAnnotationRects(

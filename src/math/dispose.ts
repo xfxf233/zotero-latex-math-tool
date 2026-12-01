@@ -26,7 +26,7 @@ export function disposeRuntime(runtime: ReaderRuntime): void {
     logError("Unable to cancel math insert mode on dispose", error);
   }
   // 清理工具栏文档上的捕获监听与 Σ 按钮。禁用/卸载插件时 toolbar 文档可能
-  // 仍存活（阅读器窗口还开着），不清理会残留闭包引用已 dispose 的实例。
+  // 仍存活（阅读器窗口还开着），不清理会残留监听和对已关闭 reader 的引用。
   try {
     const toolbarDoc = state.readerDocs.get(runtime.reader);
     if (toolbarDoc) {
@@ -77,7 +77,7 @@ export function disposeRuntime(runtime: ReaderRuntime): void {
 }
 
 /**
- * 插件卸载时清掉页面上的插件产物：overlay 容器与原文隐藏类。
+ * 插件卸载时清掉页面上的插件产物：overlay 容器、原文隐藏类与残留的编辑器 iframe。
  *
  * 只由 `LatexMathTool.shutdown` 调用。正常 reader 关闭时文档马上销毁，不必再扫一遍；
  * 而插件禁用后 reader 仍开着，这些节点会失去样式、塌到页面角落，必须显式删除。

@@ -65,3 +65,4 @@
 | [sidebar-edit-rect-normalization](sidebar-edit-rect-normalization.md) | proposed    | 侧栏改 comment 后按宽度重算 rect                          |
 | [wide-display-math](wide-display-math.md)                             | rejected    | 混排超宽块公式只向右溢出，真机判定不修                    |
 | [reader-init-race](reader-init-race.md)                               | implemented | 初始化晚到：取消信号中止晚到初始化，不残留、不挂起        |
+| [sort-index-format](sort-index-format.md)                             | proposed    | 插件新建标注的 sortIndex 用 y/x，与原生 offset/top 不可比 |

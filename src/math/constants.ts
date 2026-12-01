@@ -1,8 +1,8 @@
 /**
  * 插件注入 DOM 的类名/样式 id 与排版常量。
  *
- * 这些值同时被 CSS（`src/styles.css`）、overlay 构建和编辑器使用，集中在一处避免
- * 字符串各写一份。改类名要同步改 styles.css。
+ * 类名和样式 id 在 CSS（`src/styles.css`）与各模块之间共用，集中在一处避免各写
+ * 一份字符串；改类名要同步改 styles.css。
  */
 
 export const STYLE_ID = "zotero-latex-math-tool-styles";
@@ -15,8 +15,9 @@ export const RICH_CONTENT_CLASS = "zotero-latex-math-rich-content";
 export const RICH_MEASURE_CLASS = "zotero-latex-math-rich-measure";
 export const EDITOR_FRAME_CLASS = "zotero-latex-math-editor-frame";
 
-// 混合内容的排版基准：测量与 overlay 都按 14px（PDF 单位）排版，再整体按
-// 当前缩放做 transform，缩放时不重排。行高必须与 styles.css 保持一致。
+// 混合内容的默认字号（PDF 单位）：新建标注用它，`annotation.position.fontSize`
+// 缺失时也用它。测量与 overlay 按同一字号排版，再整体按当前缩放做 transform，
+// 缩放时不重排。行高必须与 styles.css 保持一致。
 export const MATH_BASE_FONT_SIZE = 14;
 export const RICH_LINE_HEIGHT = 1.4;
 export const RICH_TEXT_MAX_WIDTH = 320;

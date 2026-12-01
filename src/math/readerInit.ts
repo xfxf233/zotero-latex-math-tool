@@ -1,8 +1,8 @@
 /**
  * reader 初始化入口：幂等 ensureReader（并发去重）与 runtime 建立。
  *
- * 初始化可能被"插件已 shutdown"或"reader 已关闭"打断：`_waitForReader` 与
- * `primaryView.initializedPromise` 都可能永不 settle（见
+ * 初始化可能被"插件已 shutdown"或"reader 已关闭"打断：`_waitForReader` 可能挂起
+ * （10s 后才抛错）、`primaryView.initializedPromise` 可能永不 settle（见
  * .agents/notes/reader-init-race.md），所以每个等待都与取消信号 race；命中后抛
  * `ReaderInitCancelled`，由调用方的 `logReaderInitError` 过滤掉。
  *

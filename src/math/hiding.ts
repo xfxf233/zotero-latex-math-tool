@@ -45,7 +45,7 @@ export function hasStaleRawHiddenControls(
  * for the debounced render pass.
  *
  * pdf.js rebuilds the annotation layer (re-creating the `textarea` controls
- * that hold the raw `[[math:…]]` text) on zoom and re-render. Those new
+ * that hold the raw math source) on zoom and re-render. Those new
  * controls lack the hidden class, and the 50ms debounce keeps getting reset
  * during a continuous zoom, so the raw text would otherwise stay visible for
  * the whole gesture. The MutationObserver fires before paint, so hiding the
@@ -186,9 +186,9 @@ export function hideRawMathElements(
   sources: Set<string>,
   ids: Set<string>,
 ): void {
-  // mathElements 是 renderMathAnnotations 为本 doc 预扫描的数学控件集合，
-  // 与 hideRawMathElements 自行扫描 getElementsWithMathText(doc, sources, ids)
-  // 的结果一致（两次调用之间没有会影响控件 value 的 DOM 变更），行为完全等价。
+  // mathElements 是 renderMathAnnotations 为本 doc 预扫描的数学控件集合；
+  // 直接复用，避免在这里再扫一遍 textarea/input。两步之间
+  // renderManagerOverlays 只增删自己的 overlay 元素，不会改变控件的 value。
   const activeElements = new Set(mathElements);
 
   for (const element of [

@@ -1,8 +1,8 @@
 /**
  * 插件门面：只做生命周期接线，具体逻辑按职责放在 `src/math/` 的各模块里。
  *
- * 对外仍是 `LatexMathTool`（`Zotero.MathTool` 单例），方法签名保持不变，供
- * `src/hooks.ts` 在 startup / shutdown / 主窗口关闭时调用。
+ * 对外仍是 `LatexMathTool`（实例挂在 `addon.data.mathTool`），方法签名保持不变，
+ * 供 `src/hooks.ts` 在 startup / shutdown / 主窗口关闭时调用。
  */
 
 import {

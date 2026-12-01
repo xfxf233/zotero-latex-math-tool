@@ -54,7 +54,7 @@ export function getRichAnnotationRect(
 /**
  * 按基准字号测量内容在 PDF 单位下的自然宽高。
  *
- * 与 overlay 共用同一套 CSS/字体；测量只在保存/编辑时发生，不在渲染热路径。
+ * 与 overlay 共用同一套 CSS/字体；测量只在保存/编辑/拖动时发生，不在渲染热路径。
  * 纯公式按 overlay 的 fit-content 渲染量（而不是 rich 容器），否则 rich 容器的
  * 行高 / 块级公式上下边距会把 rect 撑高，框看起来比公式大一圈。含普通文本的
  * 内容默认按 320pt 换行；编辑已有标注时传入它当前的 `width`，保留用户手动拉宽

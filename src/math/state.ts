@@ -35,8 +35,9 @@ export const state = {
   patchedManagers: new WeakSet<AnnotationManager>(),
   patchedViews: new WeakSet<object>(),
   patchedReaders: new WeakSet<_ZoteroTypes.ReaderInstance>(),
-  // 已 uninit 的 reader。uninit 包装可能晚于初始化装上，所以关闭判定还得配合
-  // `Components.utils.isDeadWrapper`，见 readerInit 的 isInitCancelled。
+  // 已 uninit 的 reader。uninit 包装要等 `initializeReaderRuntime` 开始才装上，
+  // 在那之前就关掉的 reader 只能靠 `Components.utils.isDeadWrapper` 判定，见
+  // readerInit 的 isInitCancelled。
   closedReaders: new WeakSet<_ZoteroTypes.ReaderInstance>(),
   // in-flight 初始化的取消函数：uninit 与 shutdown 都调它，让等待中的初始化立即
   // 结束，而不是等 Zotero 的 promise 自己 settle（`initializedPromise` 可能永不
@@ -72,8 +73,8 @@ export const state = {
     HTMLElement,
     { width: number; height: number; fontSize: number }
   >(),
-  // 解析结果按 comment 原文缓存（纯函数、内容不变结果不变）；上限防止长文本
-  // 标注无限增长。命中率在每次渲染/编辑都会被用到。
+  // 解析结果按 comment 原文缓存（纯函数、内容不变结果不变）；上限防止缓存
+  // 随不同正文无限增长。每次渲染/编辑都会用到。
   mathContentCache: new Map<string, MathContent | null>(),
   // KaTeX 输出只由 (latex, display) 决定；多条标注/编辑器实时预览里重复公式
   // 很常见，缓存 HTML 可跳过重复的 renderToString。
@@ -85,8 +86,8 @@ export const state = {
     _ZoteroTypes.ReaderInstance,
     { count: number; sources: Set<string>; ids: Set<string> }
   >(),
-  // dev-only：patchAnnotationManager 各补丁的实际调用计数，用于确认
-  // setAnnotations/updateAnnotations 包装是否真的被 Zotero 触发。
+  // dev-only：setAnnotations/updateAnnotations 包装的调用计数，用于确认
+  // 它们是否真的被 Zotero 触发。
   setAnnotationsCalls: new WeakMap<_ZoteroTypes.ReaderInstance, number>(),
   updateAnnotationsCalls: new WeakMap<_ZoteroTypes.ReaderInstance, number>(),
 };

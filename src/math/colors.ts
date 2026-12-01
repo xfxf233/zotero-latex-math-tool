@@ -5,9 +5,9 @@ import { config } from "../../package.json";
 import type { FluentMessageId } from "../../typings/i10n";
 import { logError } from "./log";
 
-// Zotero 自带的 8 种标注颜色（Zotero 10：Zotero.Annotations.COLORS；旧版是
-// DEFAULT_COLORS）。打开编辑器时优先读取运行中 Zotero 的调色板，这里只是
-// 读不到时的兜底，保证按钮始终可用。
+// Zotero 自带的 8 种标注颜色。打开编辑器时优先读取运行中 Zotero 的调色板
+// （Zotero.Annotations.COLORS，读不到时再试 DEFAULT_COLORS），这里只是读不到
+// 时的兜底，保证按钮始终可用。
 const FALLBACK_ANNOTATION_COLORS = [
   "#ffd400",
   "#ff6666",
@@ -68,7 +68,7 @@ export function getAnnotationColorPalette(): string[] {
         Annotations?: { COLORS?: unknown; DEFAULT_COLORS?: unknown };
       }
     ).Annotations;
-    // Zotero 10 的 COLORS 是 [l10n key, hex] 对；旧版/其他分支是纯色值数组。
+    // COLORS 可能是 [l10n key, hex] 对，也可能是纯色值数组，两种都接受。
     const raw = annotations?.COLORS ?? annotations?.DEFAULT_COLORS;
     if (Array.isArray(raw)) {
       palette = raw
@@ -93,7 +93,7 @@ export function getPreferredAnnotationColor(): string {
       true,
     );
     const normalized = normalizeAnnotationColor(stored);
-    // 只接受当前调色板里的颜色：旧版本可能存过任意自定义色，现已不支持，
+    // 只接受当前调色板里的颜色：pref 里可能有历史值或手工写入的值不在调色板里，
     // 继续沿用会让新插入的公式出现调色板里没有的颜色。
     if (normalized && getAnnotationColorPalette().includes(normalized)) {
       return normalized;

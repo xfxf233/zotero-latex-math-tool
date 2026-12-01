@@ -1,5 +1,6 @@
 /**
- * DOM 小工具：只在值确实变化时写 style/class/dataset，减少无意义布局与 observer 触发。
+ * DOM 小工具。setStyleIfChanged / toggleClassIfChanged / setDatasetIfChanged
+ * 只在值确实变化时写，减少无意义布局与 observer 触发；getSourceText 从原生控件取正文。
  */
 
 export function setStyleIfChanged(

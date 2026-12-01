@@ -51,7 +51,7 @@ export function getAnnotationLayoutWidth(
 
 /**
  * 识别 + 解析一条标注的内容。解析结果按 comment 原文缓存；tag / 旧前缀的
- * 来源判断每次都要做（同一段文本可能先被加 tag 再变成数学标注）。
+ * 来源判断每次都要做（tag 可以后加）。
  */
 export function parseAnnotationMath(
   annotation: _ZoteroTypes.Reader.Annotation,
@@ -120,8 +120,8 @@ export function readerHasMath(
 /**
  * 使 `readerHasMath` 的缓存失效。失效键（标注数量）在"编辑标注 comment
  * 使数学↔非数学变化而数量不变"时不会变化，缓存会返回陈旧值，导致 zoom
- * 重建标注层时原始 `[[math:…]]` 文本闪一帧。所有修改标注内容的入口
- * （updateAnnotations / setAnnotations / _save 补丁）都应显式失效。
+ * 重建标注层时原始公式源码闪一帧。所有修改标注内容的入口
+ * （addAnnotation / updateAnnotations / setAnnotations / _save 补丁）都应显式失效。
  */
 export function invalidateMathAnnotationCache(
   reader: _ZoteroTypes.ReaderInstance<"pdf">,
@@ -134,9 +134,9 @@ export function invalidateMathAnnotationCache(
 /**
  * 安全读取 annotation manager 内部的标注列表。
  *
- * 列表正常是数组（真机确认），但 Zotero 内部结构出过非数组的先例
- * （`_unsavedAnnotations` 真机为 Map），所以渲染链路里不能假定数组——
- * 非数组时退化为 Array.from 而不是直接抛错。数组分支是零开销的原引用返回。
+ * `_annotations` 在 Zotero 10 是数组（源码），但渲染链路不假定容器类型：
+ * 非数组时用 Array.from 兜底而不是直接抛错，避免内部结构变化时整条链路挂掉。
+ * 数组分支是零开销的原引用返回。
  */
 export function getManagerAnnotations(
   manager: AnnotationManager | undefined,

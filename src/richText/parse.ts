@@ -211,7 +211,7 @@ export function getMathContentForAnnotation(
 
 /**
  * Zotero 阅读器内部标注 tag 是 `[{ name: "mathtool", color? }]`；保存到条目时
- * `Zotero.Annotations.fromJSON` 会用 `t.name` 生成 `{ tag }`。这里兼容
+ * `Zotero.Annotations.saveFromJSON` 会用 `t.name` 生成 `{ tag }`。这里兼容
  * `{ name }` / `{ tag }` / string 和单对象形态，避免不同内部容器/旧数据识别失败。
  */
 export function hasMathTag(tags: unknown): boolean {

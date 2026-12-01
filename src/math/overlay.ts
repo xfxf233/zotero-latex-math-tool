@@ -42,7 +42,7 @@ export function renderManagerOverlays(
     const activeIDs = new Set(annotations.map((annotation) => annotation.id));
 
     // Only render overlays on documents that actually host the annotation
-    // source controls. Zotero instantiates hidden duplicate PDF views
+    // source controls. A reader can expose more than one PDF view document
     // (primary/secondary), so a document can contain `.page` elements with
     // no math text at all — rendering an overlay there is pure waste.
     // Documents without a math source are cleaned, not rendered.
@@ -196,9 +196,10 @@ function renderManagerOverlayElement(
   } else {
     fitRichContentToOverlay(runtime, element, rect, fontSize);
   }
-  // Editing is handled by the document-level double-click handler
+  // Editing is handled by the document-level pointer/click handlers
   // (installRenderedFormulaDblClickHandler); this element has
-  // pointer-events: none, so no element-level listener would ever fire.
+  // pointer-events: none, so element-level listeners would never fire.
+  // `dblclick` there only blocks Zotero's native editor.
 }
 
 /**
@@ -220,8 +221,8 @@ function fitRichContentToOverlay(
   }
 
   const zoom = rect.scale ?? getCurrentScale(runtime) ?? 1;
-  // 保存时宽度取整（Math.ceil），这里也取整回去，避免 rect 换算的浮点误差
-  // 让换行位置/高缓存键在每次渲染时抖动。
+  // 保存时宽度已取整（Math.round / Math.ceil），这里也取整回去，避免 rect
+  // 换算的浮点误差让换行位置/高缓存键在每次渲染时抖动。
   const baseWidth = Math.max(Math.round(rect.width / Math.max(zoom, 0.01)), 1);
   const naturalHeight = measureRichContentHeight(content, baseWidth, fontSize);
   if (!naturalHeight) {

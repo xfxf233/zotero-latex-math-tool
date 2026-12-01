@@ -4,7 +4,7 @@
  */
 import katexStyles from "katex/dist/katex.min.css";
 import toolStyles from "../styles.css";
-import { katexFontURLs } from "../katexFonts";
+import { katexFontURLs } from "./katexFonts";
 import { STYLE_ID, TOOLBAR_STYLE_ID } from "./constants";
 import { state } from "./state";
 

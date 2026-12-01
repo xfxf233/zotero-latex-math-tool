@@ -1,12 +1,12 @@
 /**
  * reader 内文档/iframe 的发现与等待：找 PDF 窗口、收集要观察的文档、按 reader 读回
- * 工具栏文档（写入在 insert.ts 的 renderToolbar 处理里）。
+ * 工具栏文档（写入在 insert/toolbar.ts 的 renderToolbar 处理里）。
  *
  * 编辑器 iframe 必须排除在渲染观察之外，否则每次打开编辑器都会泄漏 observer。
  */
-import { EDITOR_FRAME_CLASS } from "./constants";
-import { state } from "./state";
-import type { ReaderRuntime } from "./types";
+import { EDITOR_FRAME_CLASS } from "../kernel/constants";
+import { state } from "../kernel/state";
+import type { ReaderRuntime } from "../kernel/types";
 
 export function collectReaderDocuments(
   reader: _ZoteroTypes.ReaderInstance<"pdf">,

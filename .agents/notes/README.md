@@ -55,7 +55,7 @@
 
 | Note                                                                  | 状态        | 一句话                                                    |
 | --------------------------------------------------------------------- | ----------- | --------------------------------------------------------- |
-| [module-split](module-split.md)                                       | implemented | mathTool.ts 拆成门面 + src/math/ 模块 + 集中 state        |
+| [module-split](module-split.md)                                       | implemented | mathTool.ts 拆成门面 + src/ 模块 + 集中 state             |
 | [rich-text-math](rich-text-math.md)                                   | implemented | 标注里混写文本与公式的识别、渲染、编辑器方案              |
 | [rect-fit-content](rect-fit-content.md)                               | implemented | 纯公式 rect 按 fit-content 测量，拖动时接管 Zotero 的重排 |
 | [render-hot-path](render-hot-path.md)                                 | implemented | 渲染热路径的短路、扫描与缓存策略                          |
@@ -66,3 +66,4 @@
 | [wide-display-math](wide-display-math.md)                             | rejected    | 混排超宽块公式只向右溢出，真机判定不修                    |
 | [reader-init-race](reader-init-race.md)                               | implemented | 初始化晚到：取消信号中止晚到初始化，不残留、不挂起        |
 | [sort-index-format](sort-index-format.md)                             | proposed    | 插件新建标注的 sortIndex 用 y/x，与原生 offset/top 不可比 |
+| [module-layout](module-layout.md)                                     | implemented | src/ 按功能切面分目录，混合文件按职责再切                 |

@@ -9,14 +9,15 @@
  * runtime 建立顺序（等待 reader/iframe → patch 管理器 → 注册 runtime → 观察文档 →
  * 首轮渲染）是行为的一部分，改动前先看 docs/architecture.md。
  */
-import { getAnnotationManager } from "./annotationData";
-import { ensureAnnotationMetadata } from "./annotations";
-import { patchAnnotationManager, patchReaderUninit } from "./patches";
-import { waitForPDFWindow } from "./readerDocs";
-import { ReaderInitCancelled } from "./readerInitCancel";
-import { refreshObservedDocuments, scheduleRender } from "./renderer";
-import { state } from "./state";
-import type { ReaderRuntime } from "./types";
+import { getAnnotationManager } from "../annotations/read";
+import { ensureAnnotationMetadata } from "../annotations/write";
+import { patchAnnotationManager } from "./patches/manager";
+import { patchReaderUninit } from "./patches/uninit";
+import { waitForPDFWindow } from "../pdf/docs";
+import { ReaderInitCancelled } from "../kernel/initCancelled";
+import { refreshObservedDocuments, scheduleRender } from "../render/renderer";
+import { state } from "../kernel/state";
+import type { ReaderRuntime } from "../kernel/types";
 
 const PDF_WINDOW_TIMEOUT = 15000;
 

@@ -8,20 +8,20 @@ import {
   getMathAnnotations,
   getMathContent,
   getPDFPosition,
-} from "./annotationData";
-import { MANAGER_RENDER_CLASS } from "./constants";
-import { getSourceText } from "./dom";
-import { getCurrentScale } from "./geometry";
-import { getElementsWithMathText, getMathControlSets } from "./hiding";
-import { logError } from "./log";
-import { getRuntimeDocuments } from "./readerDocs";
-import { state } from "./state";
+} from "../annotations/read";
+import { MANAGER_RENDER_CLASS } from "../kernel/constants";
+import { getSourceText } from "../kernel/dom";
+import { getCurrentScale } from "../pdf/geometry";
+import { getElementsWithMathText, getMathControlSets } from "../render/hiding";
+import { logError } from "../kernel/log";
+import { getRuntimeDocuments } from "../pdf/docs";
+import { state } from "../kernel/state";
 import {
   findLastAnnotationToolButton,
   getButtonLabel,
   isFreeTextToolLabel,
-} from "./toolbarLabels";
-import type { AnnotationManager, ReaderRuntime } from "./types";
+} from "../insert/labels";
+import type { AnnotationManager, ReaderRuntime } from "../kernel/types";
 
 /**
  * dev-only：记录工具栏按钮定位的真实结果，用于确认 Σ 按钮找"文字工具"

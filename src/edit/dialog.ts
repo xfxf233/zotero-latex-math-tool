@@ -2,40 +2,25 @@
  * 公式编辑器弹窗：独立 iframe 内渲染输入框 + 实时预览 + 调色板，保存前在同一文档里
  * 测量内容尺寸。
  *
- * 编辑器 iframe 是临时 UI，不会被纳入渲染观察（见 readerDocs.getRuntimeDocuments）。
+ * 编辑器 iframe 是临时 UI，不会被纳入渲染观察（见 pdf/docs.getRuntimeDocuments）。
  */
-import { legacyToRichSource } from "../richText/layout";
+
 import { parseMathContent } from "../richText/parse";
-import type { MathContent } from "../richText/parse";
 import { getString } from "../utils/locale";
-import { getMathContent } from "./annotationData";
 import {
   ANNOTATION_COLOR_LABEL_KEYS,
   getAnnotationColorPalette,
   getPreferredAnnotationColor,
   normalizeAnnotationColor,
   rememberAnnotationColor,
-} from "./colors";
-import { EDITOR_FRAME_CLASS } from "./constants";
-import { renderLatex, renderRichContentHtml } from "./katex";
-import { measureRichSource } from "./measure";
-import { injectStyles } from "./styles";
-import type { FormulaSize } from "./types";
-import { escapeHTML, stringifyError } from "./util";
-
-/**
- * 编辑器里显示的源码：旧前缀标注迁移成新语法，混合内容直接显示原文。
- * 取消编辑不会写回，因此这里的迁移只在用户点保存后生效。
- */
-export function getEditorSource(
-  annotation: _ZoteroTypes.Reader.Annotation,
-  content: MathContent,
-): string {
-  if (content.kind === "rich") {
-    return getMathContent(annotation);
-  }
-  return legacyToRichSource(content);
-}
+} from "../annotations/colors";
+import { EDITOR_FRAME_CLASS } from "../kernel/constants";
+import { renderLatex, renderRichContentHtml } from "../kernel/katex";
+import { measureRichSource } from "../pdf/measure";
+import { injectStyles } from "../kernel/styles";
+import type { FormulaSize } from "../kernel/types";
+import { escapeHTML, stringifyError } from "../kernel/util";
+import { normalizeEditorSource } from "./save";
 
 export async function openEditorInDocument(
   doc: Document,
@@ -311,17 +296,6 @@ export async function openEditorInDocument(
   updatePreview();
   input.focus();
   input.setSelectionRange(input.value.length, input.value.length);
-}
-
-/**
- * 新建时解析不出公式的整段内容按块级公式处理（Σ 仍是公式入口）；
- * 编辑已有标注则按原样保存，删掉 `$` 就是有意变成普通文本。
- */
-function normalizeEditorSource(source: string, isNew: boolean): string {
-  if (!source || !isNew) {
-    return source;
-  }
-  return parseMathContent(source) ? source : `$$\n${source}\n$$`;
 }
 
 function renderEditorPreview(source: string): string {

@@ -70,7 +70,7 @@ fit-content 还是 rich 布局），以及 legacy 前缀内容如何迁移成 `$
 
 ## 渲染
 
-- 一条标注一个 overlay 元素，挂在该页的 page overlay 容器下（`src/math/overlay.ts`）。
+- 一条标注一个 overlay 元素，挂在该页的 page overlay 容器下（`src/render/overlay.ts`）。
 - **纯公式**（只有公式节点、没有普通文本，含 legacy 标注）走 `fit-content` +
   `fitFormulaToOverlay`：框贴合公式，超宽时整体等比缩小。
 - **文本 + 公式混排**走 rich 布局：文本段是块级容器，行内公式是其中的 inline span，
@@ -83,7 +83,7 @@ fit-content 还是 rich 布局），以及 legacy 前缀内容如何迁移成 `$
 
 ## 编辑器
 
-编辑器实现与保存流程在 `src/math/editor.ts`：
+编辑器实现与保存流程在 `src/edit/`（`dialog.ts` 弹窗与实时预览、`save.ts` 源码显示与规范化）：
 
 - 一个输入框 + 实时预览（输入防抖约 100ms）。
 - 新建：内容能解析出公式就按混合文本保存；解析不出公式则整段包成 `$$...$$`。
@@ -103,12 +103,13 @@ fit-content 还是 rich 布局），以及 legacy 前缀内容如何迁移成 `$
 编辑已有标注时，只有用户点色点才写 `annotation.color` 并记到 pref
 `extensions.zotero.mathtool.lastAnnotationColor`（`prefsPrefix` 见 `package.json`）；新建
 标注会写入编辑器当前色。只改正文不碰颜色（避免覆盖外部
-导入的非十六进制颜色）。调色板与偏好的实现见 `src/math/colors.ts`。
+导入的非十六进制颜色）。调色板与偏好的实现见 `src/annotations/colors.ts`。
 
 ## rect 几何
 
-测量与 rect 写回在 `src/math/measure.ts`，坐标换算在 `src/math/geometry.ts`，拖动时接管
-Zotero 重排在 `src/math/patches.ts`。
+尺寸测量在 `src/pdf/measure.ts`，按测量结果写回 rect 在 `src/annotations/write.ts` 的
+`resizeAnnotationRect`，坐标换算在 `src/pdf/geometry.ts`，拖动时接管
+Zotero 重排在 `src/reader/patches/view.ts`。
 
 - 新建：先按点击位置放一个 220×48 的 viewport px 默认 rect（100% 缩放时即 220×48pt），
   保存时再按内容测量覆盖。

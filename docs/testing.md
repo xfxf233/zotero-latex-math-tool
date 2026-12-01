@@ -13,6 +13,7 @@ npm run build          # zotero-plugin build + tsc --noEmit
 npm run lint:check     # prettier --check . && eslint .
 npm run lint:fix
 npm run test:rich-text # 纯解析/渲染单测，不需要 Zotero
+npm run test:layers    # 目录分层校验：import 图无环 + 跨目录白名单
 ```
 
 - `npm run build` 产出 `.scaffold/build/zotero-latex-math-tool.xpi`。
@@ -28,6 +29,11 @@ npm run test:rich-text # 纯解析/渲染单测，不需要 Zotero
 覆盖：旧前缀识别、`$` / `$$`、转义、美元金额误判、块级/行内、tag 判断、HTML 转义、
 纯公式判定与 legacy 迁移。纯函数层（`src/richText/`）不依赖 Zotero / DOM / KaTeX，
 新增解析或布局规则时应优先在这里补用例。
+
+`test/unit/module-layers.test.ts`（`npm run test:layers`）校验目录分层：扫 `src/**/*.ts`
+的 import 图，断言每条相对 import 都能解析、图无环、跨目录 import 落在白名单内。白名单
+就是脚本里的 `LAYER_RULES`，规则来源见 [module-layout](../.agents/notes/module-layout.md)。
+目录结构变了要同步改 `LAYER_RULES`：新增目录不登记会报「没登记在 LAYER_RULES」。
 
 ## 事实核查
 

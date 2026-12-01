@@ -8,12 +8,13 @@ import {
   RAW_HIDDEN_CLASS,
   STYLE_ID,
   TOOLBAR_STYLE_ID,
-} from "./constants";
-import { cancelMathInsertMode, getToolbarButtons } from "./insert";
-import { logError } from "./log";
-import { getRuntimeDocuments } from "./readerDocs";
-import { state } from "./state";
-import type { ReaderRuntime } from "./types";
+} from "../kernel/constants";
+import { getToolbarButtons } from "../insert/buttons";
+import { cancelMathInsertMode } from "../insert/mode";
+import { logError } from "../kernel/log";
+import { getRuntimeDocuments } from "../pdf/docs";
+import { state } from "../kernel/state";
+import type { ReaderRuntime } from "../kernel/types";
 
 export function disposeRuntime(runtime: ReaderRuntime): void {
   if (runtime.disposed) {

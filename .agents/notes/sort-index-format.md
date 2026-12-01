@@ -7,7 +7,7 @@ proposed: 2026-12
 
 ## 问题
 
-新建数学标注时插件自己拼 `sortIndex`（`src/math/geometry.ts` 的 `createSortIndex`）：
+新建数学标注时插件自己拼 `sortIndex`（`src/pdf/geometry.ts` 的 `createSortIndex`）：
 `页面|y|x`，三段分别补到 5/6/5 位。Zotero 原生 `getSortIndex` 用的是
 `页面|字符偏移|top`：字符偏移是该页 text layer 里离 rect 最近的字符下标，top 是
 `页高 - rect[3]`（Zotero 10.0.8 `resource/reader/reader.js`，`(源码)`）。
@@ -31,7 +31,7 @@ sortIndex 并随 update 写回（`resource/reader/reader.js`，`(源码)`）；�
 ## 方案
 
 先真机确认顺序是否真的不可接受（dev 构建的 `render diagnostics` 会打印前几条数学标注的
-sortIndex / pageLabel，见 `src/math/diagnostics.ts`），再决定：
+sortIndex / pageLabel，见 `src/dev/diagnostics.ts`），再决定：
 
 1. **借 view 的 `getAnnotationMeta(position)`（优先验证）**：Zotero 10 的 PDF view 有
    `getAnnotationMeta(position)`，内部就是原生 `getSortIndex` 和 `_getPageLabel`，

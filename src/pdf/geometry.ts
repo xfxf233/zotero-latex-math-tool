@@ -10,8 +10,8 @@ import type {
   ReaderRuntime,
   Viewport,
   ViewportRect,
-} from "./types";
-import { normalizeRect, toPlainNumberArray } from "./util";
+} from "../kernel/types";
+import { normalizeRect, toPlainNumberArray } from "../kernel/util";
 
 export function getCurrentScale(runtime: ReaderRuntime): number | undefined {
   const app = (runtime.win as any)?.PDFViewerApplication;

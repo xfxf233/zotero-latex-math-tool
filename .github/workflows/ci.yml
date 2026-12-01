@@ -41,3 +41,11 @@ jobs:
         uses: zotero-plugin-dev/workflows/setup-js@main
       - name: Run rich-text unit tests
         run: npm run test:rich-text
+
+  layers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup JS
+        uses: zotero-plugin-dev/workflows/setup-js@main
+      - name: Run module layer tests
+        run: npm run test:layers

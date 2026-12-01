@@ -36,13 +36,15 @@
 
 **结构**
 
-- 跨模块共享的可变状态只放在 `src/math/state.ts` 的 `state` 里；模块之间只通过函数
+- 跨模块共享的可变状态只放在 `src/kernel/state.ts` 的 `state` 里；模块之间只通过函数
   调用协作，不互相持有实例引用。新增 reader 级状态用 WeakMap/WeakSet 作键。
-- import 方向单向：入口/生命周期 → 补丁/渲染 → 数据/几何/编辑器/工具。底层模块不得
-  反向 import `mathTool.ts`、`patches.ts`、`readerInit.ts`。`insert.ts` 与
-  `readerInit.ts` 的互需用注入 `ensureReader` 回调解决，不要直接互相 import。
+- import 方向按目录单向（入口 → `reader` → `insert` → `render` → `edit` → `annotations`
+  → `pdf` → `kernel` → `richText`）。规则表与执行脚本是
+  `test/unit/module-layers.test.ts` 的 `LAYER_RULES`，改目录结构后跑 `npm run test:layers`。
+  底层目录不得反向 import 入口文件。`insert/mode.ts` 与 `reader/init.ts` 的互需用
+  `insert/bridge.ts` 注入初始化入口解决，不要直接互相 import。
 - 需要显式释放的资源（observer、DOM 监听、定时器、注入样式）在
-  `src/math/dispose.ts` 的 `disposeRuntime` 清理；只影响单个元素的临时资源用 WeakMap
+  `src/reader/dispose.ts` 的 `disposeRuntime` 清理；只影响单个元素的临时资源用 WeakMap
   缓存，元素销毁后自动回收。
 - 模块只 export 跨模块或测试需要的函数/常量，内部函数保持私有，避免模块边界退化。原因
   见 [module-split](../.agents/notes/module-split.md)。

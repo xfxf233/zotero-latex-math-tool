@@ -12,21 +12,26 @@ import {
   getManagerAnnotations,
   getMathAnnotations,
   getPDFPosition,
-} from "./annotationData";
+} from "./read";
 import {
   getPreferredAnnotationColor,
   normalizeAnnotationColor,
 } from "./colors";
-import { MATH_BASE_FONT_SIZE } from "./constants";
-import { logCreateDiagnostics } from "./diagnostics";
-import { createSortIndex, getDocZoom, getPageLabel } from "./geometry";
+import { MATH_BASE_FONT_SIZE } from "../kernel/constants";
+import { logCreateDiagnostics } from "../dev/diagnostics";
 import {
-  getRichAnnotationRect,
-  measureRichSource,
-  resizeAnnotationRect,
-} from "./measure";
-import { cloneIntoManagerRealm } from "./realm";
-import type { AnnotationManager, ClickLocation, FormulaSize } from "./types";
+  createSortIndex,
+  getDocZoom,
+  getPageLabel,
+  resizeLocationRect,
+} from "../pdf/geometry";
+import { getRichAnnotationRect, measureRichSource } from "../pdf/measure";
+import { cloneIntoManagerRealm } from "../kernel/realm";
+import type {
+  AnnotationManager,
+  ClickLocation,
+  FormulaSize,
+} from "../kernel/types";
 
 /**
  * Backfill the derived `pageLabel` field for math annotations that lack it.
@@ -273,4 +278,37 @@ function replaceManagedAnnotation(
   }
   // 非数组（Set 等）无法就地替换：把当前标注直接交给 Zotero 更新即可。
   return [annotation];
+}
+
+/**
+ * 按测量结果把 rect 写回标注对象（保存与拖边共用）。
+ *
+ * 要读标注当前的 rect，所以放写入层：`pdf/measure` 只量尺寸、不碰标注，`pdf/` 因此
+ * 不依赖 `annotations/`。
+ */
+export function resizeAnnotationRect(
+  reader: _ZoteroTypes.ReaderInstance<"pdf">,
+  manager: AnnotationManager,
+  annotation: _ZoteroTypes.Reader.Annotation,
+  doc: Document,
+  size: FormulaSize,
+): void {
+  const position = getPDFPosition(annotation);
+  const rect = position?.rects?.[0];
+  if (!position || !rect) {
+    return;
+  }
+
+  const resized = resizeLocationRect(
+    doc,
+    { pageIndex: position.pageIndex, rect },
+    size,
+    reader,
+  );
+  const annotationPosition = annotation.position as {
+    rects?: number[][];
+  };
+  annotationPosition.rects = cloneIntoManagerRealm(manager, [
+    resized.map((value) => Number(value)),
+  ]);
 }

@@ -1,5 +1,5 @@
 /**
- * 插件门面：只做生命周期接线，具体逻辑按职责放在 `src/math/` 的各模块里。
+ * 插件门面：只做生命周期接线，具体逻辑按职责放在 `src/` 的各切面目录里（见 docs/architecture.md）。
  *
  * 对外仍是 `LatexMathTool`（实例挂在 `addon.data.mathTool`），方法签名保持不变，
  * 供 `src/hooks.ts` 在 startup / shutdown / 主窗口关闭时调用。
@@ -9,11 +9,14 @@ import {
   disposeRuntime,
   removePageResidue,
   removeToolbarStylesFromOpenReaders,
-} from "./math/dispose";
-import { startToolbarIntegration, stopToolbarIntegration } from "./math/insert";
-import { ensureReader } from "./math/readerInit";
-import { logReaderInitError } from "./math/readerInitCancel";
-import { state } from "./math/state";
+} from "./reader/dispose";
+import {
+  startToolbarIntegration,
+  stopToolbarIntegration,
+} from "./insert/toolbar";
+import { ensureReader } from "./reader/init";
+import { logReaderInitError } from "./kernel/initCancelled";
+import { state } from "./kernel/state";
 
 export class LatexMathTool {
   public startup(): void {

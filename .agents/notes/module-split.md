@@ -19,10 +19,10 @@ Zotero 补丁、渲染调度、overlay、几何测量、编辑器、颜色和诊
 ## 决策
 
 1. **三层结构**：`src/mathTool.ts` 只留 `LatexMathTool` 门面（`startup` / `shutdown` /
-   `disposeWindow`）；Zotero 集成逻辑放 `src/math/` 的约 25 个模块；纯内容层判断放
+   `disposeWindow`）；Zotero 集成逻辑放 `src/` 的约 25 个模块；纯内容层判断放
    `src/richText/`。拆分后最大的模块约 540 行。
 2. **状态集中**：原类里的 26 个 WeakMap/WeakSet/Set/Map/句柄全部搬进
-   `src/math/state.ts` 的 `state`。模块之间只通过函数调用协作，不互相持有实例。插件本来
+   `src/kernel/state.ts` 的 `state`。模块之间只通过函数调用协作，不互相持有实例。插件本来
    就是单例，集中式 state 与实例字段的生命周期一致，且新增跨模块状态时不用再造一层传递。
 3. **单向依赖**：入口/生命周期 → 补丁/渲染 → 数据/几何/编辑器/工具；底层模块不反向
    import `mathTool.ts`、`patches.ts`、`readerInit.ts`。
@@ -70,4 +70,5 @@ Zotero 补丁、渲染调度、overlay、几何测量、编辑器、颜色和诊
   编译、打包、纯单测只能挡住机械错误。
 
 现状与约束见 [docs/architecture.md](../../docs/architecture.md)、
-[docs/constraints.md](../../docs/constraints.md)。
+[docs/constraints.md](../../docs/constraints.md)。拆分之后的目录再分层提案见
+[module-layout](module-layout.md)。

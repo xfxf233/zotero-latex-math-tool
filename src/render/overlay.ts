@@ -9,25 +9,29 @@ import {
   getMathContent,
   getPDFPosition,
   parseAnnotationMath,
-} from "./annotationData";
+} from "../annotations/read";
 import {
   FIT_CONTENT_CLASS,
   MANAGER_RENDER_CLASS,
   PAGE_OVERLAY_CLASS,
   RICH_CONTENT_CLASS,
   RICH_LINE_HEIGHT,
-} from "./constants";
+} from "../kernel/constants";
 import {
   setDatasetIfChanged,
   setStyleIfChanged,
   toggleClassIfChanged,
-} from "./dom";
-import { findPageElement, getCurrentScale, getViewportRect } from "./geometry";
-import { renderLatex, renderRichContentHtml } from "./katex";
-import { state } from "./state";
-import { injectStyles } from "./styles";
-import type { ReaderRuntime, ViewportRect } from "./types";
-import { clamp, escapeCSSAttributeValue } from "./util";
+} from "../kernel/dom";
+import {
+  findPageElement,
+  getCurrentScale,
+  getViewportRect,
+} from "../pdf/geometry";
+import { renderLatex, renderRichContentHtml } from "../kernel/katex";
+import { state } from "../kernel/state";
+import { injectStyles } from "../kernel/styles";
+import type { ReaderRuntime, ViewportRect } from "../kernel/types";
+import { clamp, escapeCSSAttributeValue } from "../kernel/util";
 
 export function renderManagerOverlays(
   runtime: ReaderRuntime,

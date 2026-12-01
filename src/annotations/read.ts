@@ -10,9 +10,9 @@ import {
   parseMathContent,
 } from "../richText/parse";
 import type { MathContent } from "../richText/parse";
-import { MATH_BASE_FONT_SIZE } from "./constants";
-import { state } from "./state";
-import type { AnnotationManager } from "./types";
+import { MATH_BASE_FONT_SIZE } from "../kernel/constants";
+import { state } from "../kernel/state";
+import type { AnnotationManager } from "../kernel/types";
 
 /**
  * 自由文本标注的正文在 `comment` 字段，`text` 恒为空。只读 comment 可避免

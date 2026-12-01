@@ -26,6 +26,7 @@
     "lint:fix": "prettier --write . && eslint . --fix",
     "release": "zotero-plugin release",
     "test:rich-text": "node test/unit/richText.test.ts",
+    "test:layers": "node test/unit/module-layers.test.ts",
     "update-deps": "npm update --save"
   },
   "dependencies": {

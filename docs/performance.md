@@ -29,8 +29,8 @@ renderIfNeeded
 
 ## 缓存
 
-渲染链路用到的缓存都在 `src/math/state.ts` 的 `state` 里（模块内部私有缓存不在此列，如
-`src/math/styles.ts` 的 KaTeX CSS 内联结果）。键与失效规则如下：
+渲染链路用到的缓存都在 `src/kernel/state.ts` 的 `state` 里（模块内部私有缓存不在此列，如
+`src/kernel/styles.ts` 的 KaTeX CSS 内联结果）。键与失效规则如下：
 
 | 缓存                      | 键 / 失效                                   | 作用                                                      |
 | ------------------------- | ------------------------------------------- | --------------------------------------------------------- |
@@ -46,8 +46,8 @@ renderIfNeeded
 
 ## 代码位置
 
-- 调度、observer 与每轮渲染：`src/math/renderer.ts`；overlay 构建与 fit：`src/math/overlay.ts`；
-  原文隐藏：`src/math/hiding.ts`；标注解析缓存与 `readerHasMath`：`src/math/annotationData.ts`。
+- 调度、observer 与每轮渲染：`src/render/renderer.ts`；overlay 构建与 fit：`src/render/overlay.ts`；
+  原文隐藏：`src/render/hiding.ts`；标注解析缓存与 `readerHasMath`：`src/annotations/read.ts`。
 - 改热路径后先对照本页的短路条件与缓存失效规则，再跑 [testing.md](testing.md) 的回归清单。
 
 ## 约束

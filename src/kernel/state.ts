@@ -37,7 +37,7 @@ export const state = {
   patchedReaders: new WeakSet<_ZoteroTypes.ReaderInstance>(),
   // 已 uninit 的 reader。uninit 包装要等 `initializeReaderRuntime` 开始才装上，
   // 在那之前就关掉的 reader 只能靠 `Components.utils.isDeadWrapper` 判定，见
-  // readerInit 的 isInitCancelled。
+  // reader/init 的 isInitCancelled。
   closedReaders: new WeakSet<_ZoteroTypes.ReaderInstance>(),
   // in-flight 初始化的取消函数：uninit 与 shutdown 都调它，让等待中的初始化立即
   // 结束，而不是等 Zotero 的 promise 自己 settle（`initializedPromise` 可能永不
@@ -52,7 +52,7 @@ export const state = {
   staleRawHiddenReaders: new WeakSet<_ZoteroTypes.ReaderInstance>(),
   mathAnnotationCacheCounts: new WeakMap<_ZoteroTypes.ReaderInstance, number>(),
   // in-flight 的 ensureReader 初始化 Promise，防止并发调用对同一 reader
-  // 重复建 runtime（见 readerInit.ts 的 ensureReader 注释）。
+  // 重复建 runtime（见 reader/init.ts 的 ensureReader 注释）。
   ensureReaderPromises: new Map<
     _ZoteroTypes.ReaderInstance<"pdf">,
     Promise<ReaderRuntime>

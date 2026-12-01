@@ -1,25 +1,25 @@
 /**
- * 内容尺寸测量：按 overlay 同款 CSS 量出 PDF 单位宽高，并按测量结果写回标注 rect。
+ * 内容尺寸测量：按 overlay 同款 CSS 量出 PDF 单位的宽高。
  *
- * 只在保存/编辑/拖动时调用，不在渲染热路径上。
+ * 只在保存/编辑/拖动时调用，不在渲染热路径上。只量尺寸、不碰标注对象——
+ * 需要按测量结果写回 rect 的放在 `annotations/write`，避免 `pdf/` 反向依赖
+ * `annotations/`。
  */
 import { getSingleFormula, legacyToRichSource } from "../richText/layout";
 import { parseMathContent } from "../richText/parse";
 import type { MathMode } from "../richText/parse";
-import { getPDFPosition } from "./annotationData";
 import {
   FIT_CONTENT_CLASS,
   RICH_LINE_HEIGHT,
   RICH_MAX_WIDTH,
   RICH_MEASURE_CLASS,
   RICH_TEXT_MAX_WIDTH,
-} from "./constants";
+} from "../kernel/constants";
 import { getDocZoom, resizeLocationRect } from "./geometry";
-import { renderLatex, renderRichContentHtml } from "./katex";
-import { cloneIntoManagerRealm } from "./realm";
-import { injectStyles } from "./styles";
-import type { AnnotationManager, ClickLocation, FormulaSize } from "./types";
-import { clamp } from "./util";
+import { renderLatex, renderRichContentHtml } from "../kernel/katex";
+import { injectStyles } from "../kernel/styles";
+import type { ClickLocation, FormulaSize } from "../kernel/types";
+import { clamp } from "../kernel/util";
 
 export function getRichAnnotationRect(
   reader: _ZoteroTypes.ReaderInstance<"pdf">,
@@ -216,31 +216,4 @@ function measureFormulaSource(
   } finally {
     measure.remove();
   }
-}
-
-export function resizeAnnotationRect(
-  reader: _ZoteroTypes.ReaderInstance<"pdf">,
-  manager: AnnotationManager,
-  annotation: _ZoteroTypes.Reader.Annotation,
-  doc: Document,
-  size: FormulaSize,
-): void {
-  const position = getPDFPosition(annotation);
-  const rect = position?.rects?.[0];
-  if (!position || !rect) {
-    return;
-  }
-
-  const resized = resizeLocationRect(
-    doc,
-    { pageIndex: position.pageIndex, rect },
-    size,
-    reader,
-  );
-  const annotationPosition = annotation.position as {
-    rects?: number[][];
-  };
-  annotationPosition.rects = cloneIntoManagerRealm(manager, [
-    resized.map((value) => Number(value)),
-  ]);
 }

@@ -40,9 +40,8 @@ settled: 2026-10
 这样在没有插件的设备上同步过去就是可读的源码。
 
 **落到**：纯内容层 `src/richText/parse.ts`、`render.ts`、`layout.ts`，单测在
-`test/unit/richText.test.ts`；Zotero 集成在 `src/math/`（`annotationData.ts` 识别与解析缓存、
-`overlay.ts` / `renderer.ts` 渲染、`editor.ts` 编辑器、`measure.ts` / `geometry.ts` 尺寸
-与坐标）。
+`test/unit/richText.test.ts`；Zotero 集成按目录分在 `src/annotations/`（识别与解析缓存）、`src/render/`（overlay 与渲染）、
+`src/edit/`（编辑器）、`src/pdf/`（尺寸与坐标）。
 
 ## 考虑过但没选的
 

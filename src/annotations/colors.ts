@@ -3,7 +3,7 @@
  */
 import { config } from "../../package.json";
 import type { FluentMessageId } from "../../typings/i10n";
-import { logError } from "./log";
+import { logError } from "../kernel/log";
 
 // Zotero 自带的 8 种标注颜色。打开编辑器时优先读取运行中 Zotero 的调色板
 // （Zotero.Annotations.COLORS，读不到时再试 DEFAULT_COLORS），这里只是读不到

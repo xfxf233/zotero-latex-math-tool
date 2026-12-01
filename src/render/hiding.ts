@@ -7,17 +7,17 @@ import {
   getMathAnnotations,
   getMathContent,
   readerHasMath,
-} from "./annotationData";
+} from "../annotations/read";
 import {
   EDITOR_FRAME_CLASS,
   MANAGER_RENDER_CLASS,
   PAGE_OVERLAY_CLASS,
   RAW_HIDDEN_CLASS,
-} from "./constants";
-import { getTextFieldValue } from "./dom";
-import { collectReaderDocuments } from "./readerDocs";
-import { state } from "./state";
-import type { ReaderRuntime } from "./types";
+} from "../kernel/constants";
+import { getTextFieldValue } from "../kernel/dom";
+import { collectReaderDocuments } from "../pdf/docs";
+import { state } from "../kernel/state";
+import type { ReaderRuntime } from "../kernel/types";
 
 /**
  * 是否有"残留隐藏"的原文控件：控件带 RAW_HIDDEN_CLASS 但其 value 已不含

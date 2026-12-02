@@ -1,6 +1,7 @@
 # Zotero LaTeX Math Tool
 
 [![Using Zotero Plugin Template](https://img.shields.io/badge/Using-Zotero%20Plugin%20Template-blue?style=flat-square&logo=github)](https://github.com/windingwind/zotero-plugin-template)
+[![Zotero Plugins grade](https://zoteroplugins.org/badge/zotero-latex-math-tool.svg)](https://zoteroplugins.org/p/zotero-latex-math-tool)
 
 [English](README.md)
 

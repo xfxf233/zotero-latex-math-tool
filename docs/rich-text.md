@@ -115,15 +115,17 @@ Zotero 重排在 `src/reader/patches/view.ts`。
   保存时再按内容测量覆盖。
 - 测量在编辑器 iframe 里做（渲染预览 → 强制布局 → 等 `fonts.ready`），用与 overlay
   相同的 CSS 量出 PDF 单位宽高，再按当前页 viewport scale 写回 `position.rects`。
-- 纯公式按 `fit-content` DOM 测量（清掉 `.katex-display` 的默认 margin），宽度上限
-  720pt，超宽时宽高等比缩小，框贴身。
+- 纯公式按 `fit-content` DOM 测量（清掉 `.katex-display` 的默认 margin，并用
+  `line-height: 0` 按公式内容盒量），宽度上限 720pt，超宽时宽高等比缩小，框贴身。
+  用行盒量会固定多出 1.2em 行高：单独一个 `x` 的墨迹只有 0.43em，框会高三倍。
 - 混排按内容的自然宽度排版；含普通文本时宽度上限 320pt（`RICH_TEXT_MAX_WIDTH`），
   只有公式时 720pt。最小宽高取 `ceil(fontSize)`，与原生文本标注的最小尺寸一致。
 - 编辑已有标注按它**当前的 rect 宽度**重排（clamp 到 720pt），只重算高度，不再把
   用户手动拉宽的框改回默认值。
 - 拖动左右边框：接管阅读器各 view 的 `adjustTextAnnotationPosition`
   （`_primaryView` / `_secondaryView` / `_lastView`），按新宽度 + 渲染内容返回 rect。
-  拖动上下边框宽度不变，保留用户拖出的高度。四角拖动由 `updateAnnotations` 包装兜底。
+  文本标注没有上下边手柄（只有左右边、四角和旋转），所以宽度没变的调用原样返回。
+  四角拖动由 `updateAnnotations` 包装兜底。
 - 在 reader 文档里测量必须传 `layoutScale`，换算规则见 [constraints.md](constraints.md)
   的「几何」。漏了这步在 150% / 200% 缩放下换行数会变多、高度收不拢。
 - 渲染时 rich 内容在 PDF 单位下排版（宽度 = rect 宽 / zoom），再整体

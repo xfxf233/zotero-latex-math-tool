@@ -23,9 +23,11 @@ import type { AdjustablePDFView } from "../../kernel/types";
  * Zotero 对"单行文本标注"拖动后会按源码文本重新量宽度，改 comment 时还会把
  * 宽度限制在 300pt；拖动后总是按源码重算高度。数学标注的源码（`$...$`）比
  * 渲染结果长得多，所以这里直接接管 resize 调用：
- * - 左右边框拖动（宽度变了）：按新宽度 + 渲染内容算出高度，返回新的 rect，
+ * - 左右边拖动（宽度变了）：按新宽度 + 渲染内容算出高度，返回新的 rect，
  *   不让 Zotero 用源码高度（这一步在 view 内部完成，不依赖后续 update 包装）。
- * - 上下边框拖动（宽度没变）：原样返回，保留用户拖出来的高度。
+ * - 宽度没变：原样返回。文本标注只有左右边、四角和旋转手柄，没有上下边
+ *   （Zotero 的命中判定只给 image 分配 `t` / `b`），所以这里只是拖动没改变
+ *   宽度时的空操作保护，不存在"上下拖动保留高度"。
  * - 四角拖动不经过这里（resize 路径只对单轴拖动调这个方法），由
  *   updateAnnotations 包装里的 normalizeResizedMathAnnotationRects 补高度。
  * Zotero 改 comment 时那条带 `enableSingleLineMaxWidth` 的调用保持原生行为，
@@ -103,7 +105,8 @@ function patchSingleViewAdjustTextAnnotationPosition(
         : undefined;
       const newWidth = Math.abs(incomingRect[2] - incomingRect[0]);
       const oldWidth = oldRect ? Math.abs(oldRect[2] - oldRect[0]) : Number.NaN;
-      // 宽度没变 = 上下边框拖动：保留用户拖出来的高度，不让 Zotero 按源码重排。
+      // 宽度没变（例如拖动后回到原宽）：没有需要按宽度重排的内容，原样返回，
+      // 避免 Zotero 改用源码高度。
       if (Number.isFinite(oldWidth) && Math.abs(newWidth - oldWidth) < 0.5) {
         return typed.position;
       }

@@ -153,9 +153,10 @@ export function measureRichSource(
  * 测量纯公式在 overlay 里的真实渲染尺寸。
  *
  * 必须和 `fitFormulaToOverlay` 量到的 DOM 一致：独立的 fit-content span、
- * 块级公式的 `.katex-display` 去掉默认 1em 上下边距、`white-space: nowrap`。
- * 纯公式的 rect 按这个尺寸写回，框才会贴合公式；用 rich 容器量会把行高和
- * 块级公式的上下边距算进去，框比公式高出一大截。
+ * `line-height: 0`（按公式内容盒而不是 1.2em 行盒量）、块级公式的
+ * `.katex-display` 去掉默认 1em 上下边距、`white-space: nowrap`。
+ * 纯公式的 rect 按这个尺寸写回，框才会贴合公式；行盒或 rich 容器都会把
+ * 行高 / 块级公式的上下边距算进去，框比公式高出一大截。
  *
  * 传入 `requestedWidth`（编辑/拖动后保留当前宽度）时按该宽度等比缩放高度，
  * overlay 的 fit 缩放后仍然正好填满框。`layoutScale` 用于在 reader 文档里
@@ -183,7 +184,7 @@ function measureFormulaSource(
   measure.style.visibility = "hidden";
   measure.style.pointerEvents = "none";
   measure.style.fontSize = `${fontSize * layoutScale}px`;
-  measure.style.lineHeight = "normal";
+  measure.style.lineHeight = "0";
   measure.style.whiteSpace = "nowrap";
   measure.innerHTML = renderLatex(latex, mode);
   // 块级公式在 overlay 里由 `.zotero-latex-math-manager-render .katex-display`

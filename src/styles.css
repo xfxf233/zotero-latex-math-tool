@@ -65,8 +65,14 @@
   display: inline-block;
   width: max-content;
   height: max-content;
-  line-height: normal;
+  /* 纯公式的框按公式内容盒量，不按行盒：行盒固定 1.2em，小符号（单独一个 x）
+     的墨迹只有 0.43em，用行盒会量出三倍高的框。 */
+  line-height: 0;
   transform-origin: left top;
+}
+
+.zotero-latex-math-fit-content .katex {
+  line-height: 0;
 }
 
 .zotero-latex-math-fit-content .katex-display {

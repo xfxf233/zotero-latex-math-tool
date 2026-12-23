@@ -45,14 +45,14 @@ npm run build
 
 ## 兼容性
 
-插件当前支持 Zotero 9–10.x：
+插件当前支持 Zotero 9–11.x：
 
 ```json
 "strict_min_version": "9.0",
-"strict_max_version": "10.*"
+"strict_max_version": "11.*"
 ```
 
-Zotero 11 不在 `strict_max_version` 内；Zotero 7 和 8 可能也能用，但没有经过测试。若想尝试范围外的版本，可以修改 addon/manifest.json 中对应的版本字段，然后重新打包生成 xpi 文件。
+Zotero 7 和 8 可能也能用，但没有经过测试。若想尝试范围外的版本，可以修改 addon/manifest.json 中对应的版本字段，然后重新打包生成 xpi 文件。
 
 ## 感谢
 

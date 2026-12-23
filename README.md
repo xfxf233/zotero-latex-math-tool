@@ -64,16 +64,16 @@ The packaged `.xpi` is emitted by `zotero-plugin-scaffold` under `.scaffold/buil
 
 ## Zotero Compatibility
 
-The add-on manifest targets Zotero 9–10.x:
+The add-on manifest targets Zotero 9–11.x:
 
 ```json
 "strict_min_version": "9.0",
-"strict_max_version": "10.*"
+"strict_max_version": "11.*"
 ```
 
-Zotero 11 is outside `strict_max_version`; Zotero 7 and 8 may also work but are
-not tested. To try a version outside the range, change the corresponding
-version field in `addon/manifest.json` and re-package the `.xpi`.
+Zotero 7 and 8 may also work but are not tested. To try a version outside the
+range, change the corresponding version field in `addon/manifest.json` and
+re-package the `.xpi`.
 
 ## Acknowledgements
 
